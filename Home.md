@@ -1,20 +1,27 @@
-# mangayomi-kit
+# mangayomi-kit Developer Wiki
 
-A lightweight Kotlin/JVM and Android library for running **Mangayomi-compatible JavaScript extensions** (`DefaultExtension extends MProvider`) using **QuickJS**.
+`mangayomi-kit` lets any **Kotlin/JVM** or **Android** app load and run Mangayomi-compatible JavaScript extensions (`DefaultExtension extends MProvider`) inside a sandboxed QuickJS runtime.
 
-## Supported Content Types
+## How It Works (Developer Flow)
 
-| Type | `itemType` | Key Methods |
-| :--- | :--- | :--- |
-| **Manga** | `0` (`MangayomiItemType.MANGA`) | `getPopular`, `getLatestUpdates`, `search`, `getDetail`, `getPageList` |
-| **Anime** | `1` (`MangayomiItemType.ANIME`) | `getPopular`, `getLatestUpdates`, `search`, `getDetail`, `getVideoList` |
-| **Light Novels** | `2` (`MangayomiItemType.NOVEL`) | `getPopular`, `getLatestUpdates`, `search`, `getDetail`, `getHtmlContent` |
+1. **Fetch a repository index** (`MangayomiRepoParser.fetchExtensionsOrThrow`) to list available extensions.
+2. **Install & cache** an extension on disk (`MangayomiKitManager.installFromRemote`).
+3. **Load a `MangayomiSource`** (`manager.getOrLoadSource(installed)`).
+4. **Query the source** (`getPopular`, `getLatestUpdates`, `search`, `getDetail`) and **render media** (`getPageList`, `getHtmlContent`, `getVideoList`).
 
-## Documentation Pages
+## Wiki Structure
 
-- [[Installation]] — Gradle setup (`mavenLocal`, GitHub Maven, JitPack) and Android permissions
-- [[Quick Start]] — End-to-end example for fetching, installing, browsing, and reading
-- [[API Reference]] — Classes, methods, and data models
-- [[JS Runtime & Shims]] — Built-in QuickJS globals (`MProvider`, `Client`, `Document`, `SharedPreferences`, `CryptoJS`)
-- [[Custom OkHttp & Cloudflare]] — Passing your own `OkHttpClient`, `CookieJar`, or Cloudflare solver
-- [[Troubleshooting]] — Diagnosing extension errors vs. kit errors
+### Getting Started
+- [[Installation]] — Add `mangayomi-kit` via Gradle (`mavenLocal` or GitHub `mvn-repo`) and configure Android permissions.
+- [[Quick Start|Quick-Start]] — Minimal working example from repo URL to chapters and pages.
+
+### Developer Guides
+- [[Browse & Search|Browse-and-Search]] — Pagination, search queries, filters, and loading anti-hotlink cover images.
+- [[Details & Reader|Details-and-Reader]] — Fetching metadata/chapters and building Manga, Novel, and Anime viewers (with Coil/Jetpack Compose examples).
+- [[Extension Preferences|Extension-Preferences]] — Reading `getSourcePreferencesJson()` and saving settings via `setPreference()`.
+- [[Custom OkHttp & Cloudflare|Custom-OkHttp-and-Cloudflare]] — Sharing cookies, custom headers, and Cloudflare WebView solvers.
+
+### Reference & Debugging
+- [[API Reference|API-Reference]] — Complete class, method, and model signatures.
+- [[JS Runtime & Shims|JS-Runtime-and-Shims]] — Host globals exposed to JS extensions (`MProvider`, `Client`, `Document`, `SharedPreferences`, `CryptoJS`).
+- [[Troubleshooting]] — Resolving common extension, Cloudflare, and network issues.
