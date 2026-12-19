@@ -1,5 +1,6 @@
 **Getting Started**
 * [[Home]]
+* [[Supported Extensions|Supported-Extensions]]
 * [[Installation]]
 * [[Quick Start|Quick-Start]]
 
