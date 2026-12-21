@@ -1,5 +1,3 @@
-# 10. Data Models & Types
-
 All public models and enums live in `com.mangayomikit` (`MangayomiModels.kt` and `MangayomiSource.kt`).
 
 ---
