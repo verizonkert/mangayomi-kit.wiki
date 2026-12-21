@@ -1,25 +1,39 @@
-**Technical Documentation & Developer Reference** for `mangayomi-kit` (`com.github.verizonkert:mangayomi-kit:0.1.0`).
+# MangayomiKit Wiki
 
-`mangayomi-kit` is a standalone, UI-agnostic **Kotlin/JVM & Android** library for discovering, installing, and executing **Mangayomi-compatible extensions** inside a sandboxed **QuickJS** runtime (`quickjs-kt`). It supports **Manga**, **Anime**, and **Light Novel** extensions—both native JavaScript (`sourceCodeLanguage == 1`) and best-effort transpiled Dart (`sourceCodeLanguage == 0`) extensions.
+Complete developer documentation for **MangayomiKit** (`com.github.verizonkert:mangayomi-kit`) — a standalone, UI-agnostic **Kotlin/JVM & Android** library for discovering, installing, and executing **Mangayomi-compatible extensions** inside a sandboxed **QuickJS** runtime (`quickjs-kt`).
 
-> **Why `mangayomi-kit` exists:** Mangayomi's extension ecosystem is large and actively maintained, but running those extensions in a native Android or JVM app normally requires embedding Flutter and `dart_eval` or building a custom WebView bridge. `mangayomi-kit` solves this by providing a lightweight, headless Kotlin/QuickJS engine with full host shims (`Client`, `Document`, `SharedPreferences`, `CryptoJS`, and Mangayomi data classes) behind a clean `suspend` Kotlin API.
+> **Why `mangayomi-kit` exists:** Mangayomi's extension ecosystem is large and actively maintained, but running those extensions in a native Android or JVM app normally requires embedding Flutter and `dart_eval` or building a custom WebView bridge. `mangayomi-kit` provides a lightweight, headless Kotlin/QuickJS engine with full host shims (`Client`, `Document`, `SharedPreferences`, `CryptoJS`, and Dart-to-JS conversion) behind a clean `suspend` Kotlin API.
 
-## Documentation Index
+---
 
-| Section | What You'll Learn |
+## Key Features
+
+- **All 3 Media Types:** Manga (`itemType == 0`), Anime (`itemType == 1`), and Light Novel (`itemType == 2`).
+- **Dual Extension Language Support:** Native **JavaScript** (`sourceCodeLanguage == 1`) + best-effort **Dart (`dart_eval`)** (`sourceCodeLanguage == 0`) via `DartToJsConverter`.
+- **Sandboxed Per-Call QuickJS Execution:** Fresh QuickJS instance per call — zero cross-extension state leaks.
+- **Full Host Shims:** `MProvider`, `Client` (OkHttp), `Document`/`Element` (Jsoup), `SharedPreferences`, `CryptoJS`, `Base64`, `unpackJs`, and Dart compatibility helpers.
+- **Pluggable Networking:** Pass your own `OkHttpClient` for custom headers, proxies, or Cloudflare cookies.
+
+---
+
+## Quick Navigation
+
+| Section | Topic |
 | :--- | :--- |
-| [00. Introduction](00-Introduction) | What `mangayomi-kit` is, why it was built, use cases, supported platforms, and media/language types |
-| [01. Architecture](01-Architecture) | System layers, project layout, per-call QuickJS lifecycle, Kotlin–JS bridge, and design rationale |
-| [02. Installation & Setup](02-Installation-and-Setup) | Requirements, Gradle/Maven setup, Android vs. JVM considerations, and a complete first example |
-| [03. JavaScript Runtime](03-JavaScript-Runtime) | How `MangayomiJsRuntime` works, why per-call isolation is used, error enrichment, and Dart transpilation |
-| [04. Host API Bindings](04-Host-API-Bindings) | Detailed reference for `MProvider`, `Client`, `Document`/`Element`, `SharedPreferences`, `CryptoJS`, and Dart shims |
-| [05. Extension System](05-Extension-System) | `DefaultExtension` contract, `MangayomiManifest`, Manga/Anime/Novel flows, and Dart-to-JS conversion |
-| [06. Repository System](06-Repository-System) | How repo indexes work, `MangayomiRepoParser`, filtering rules, and common repository pitfalls |
-| [07. Extension Management](07-Extension-Management) | `MangayomiKitManager` disk layout, caching, preference storage, updates, and uninstallation |
-| [08. Source API](08-Source-API) | Typed Kotlin `MangayomiSource` methods, models, status mapping, and filter/preference JSON |
-| [09. Development](09-Development) | Building from source, debugging JS logs, adding new host bindings, testing, and publishing |
-| [10. Integration & Research](10-Integration-and-Research) | Host app integration, domain mapping, Cloudflare/`CookieJar` handling, security, performance, and license |
+| [[01. Introduction\|01-Introduction]] | What MangayomiKit is, use cases, platforms, languages, and content types |
+| [[02. Architecture\|02-Architecture]] | System architecture, project structure, core components, and lifecycle |
+| [[03. Installation & Setup\|03-Installation-and-Setup]] | Requirements, Gradle/Maven setup, Android & JVM integration |
+| [[04. Extension Repository System\|04-Extension-Repository-System]] | Index formats (`index.json`, `anime_index.json`, `novel_index.json`) & `MangayomiRepoParser` |
+| [[05. Extension Runtime & Language Conversion\|05-Extension-Runtime-and-Language-Conversion]] | QuickJS runtime, `MangayomiJsRuntime`, JS & Dart extensions, `DartToJsConverter` |
+| [[06. Host API Bindings\|06-Host-API-Bindings]] | `MProvider`, `Client`, `Document`/`Element`, `SharedPreferences`, `CryptoJS`, filters |
+| [[07. Extension System\|07-Extension-System]] | Extension structure, metadata, language IDs, Manga/Anime/Novel flows |
+| [[08. Extension Management\|08-Extension-Management]] | `MangayomiKitManager`, install, discovery, caching, preferences, uninstall |
+| [[09. Source API\|09-Source-API]] | `MangayomiSource` methods (`getPopular`, `search`, `getDetail`, `getPageList`, `getVideoList`, `getHtmlContent`) |
+| [[10. Data Models & Types\|10-Data-Models-and-Types]] | `MangayomiManifest`, `MangayomiMediaItem`, `MangayomiMediaDetails`, `MangayomiPage`, `MangayomiVideo`, enums |
+| [[11. Development & Testing\|11-Development-and-Testing]] | Building from source, debugging JS, testing Dart conversion & compatibility |
+| [[12. Security & Limitations\|12-Security-and-Limitations]] | Runtime isolation, trust, network security, resource management, known limits |
+| [[13. Tarin Integration\|13-Tarin-Integration]] | Integrating MangayomiKit into host apps like Tarin |
+| [[14. References\|14-References]] | Repository, dependencies, commit history, changelog, Apache 2.0 license |
 
-## Additional References
-- [[Repo JSON Examples|Repo-JSON-Examples]] — Annotated JSON examples for `index.json`, `anime_index.json`, and `novel_index.json`
-- [[Repos & Supported Apps|Ecosystem-and-Repos]] — Community extension repositories, upstream forks, and compatible apps
+### Additional Guides
+- [[Repo JSON Examples\|Repo-JSON-Examples]] · [[Ecosystem & Repos\|Ecosystem-and-Repos]] · [[API Reference\|API-Reference]] · [[Troubleshooting\|Troubleshooting]]
