@@ -9,11 +9,10 @@ Each entry in the JSON index is a manifest object whose `sourceCodeUrl` points t
 
 ## `MangayomiRepoParser`
 
-`MangayomiRepoParser` handles both remote fetching (via a dedicated IPv4-first `OkHttpClient` with 8s connect / 12s read / 15s call timeouts) and offline JSON parsing:
+`MangayomiRepoParser` has no hardcoded repository URLs — it only fetches and parses index URLs supplied by the caller or user:
 
 - `fetchExtensions(repoUrl, itemType = null, includeDart = true)` — Fetches and parses a repo URL; returns `emptyList()` on network or HTTP failure (useful for resilient UIs loading multiple repos).
 - `fetchExtensionsOrThrow(repoUrl, itemType = null, includeDart = true)` — Same as above, but throws on non-2xx HTTP status or network errors (useful when you want to display an error banner or retry).
-- `fetchAllFromMallyd11(includeAnime = true, includeManga = true, includeNovel = true)` — Convenience helper that fetches `MALLYD11_ANIME_INDEX`, `MALLYD11_MANGA_INDEX`, and `MALLYD11_NOVEL_INDEX` and combines them.
 - `parseIndex(rawJson, itemType = null, includeDart = true)` — Offline parser for raw JSON strings.
 
 ### Accepted JSON Shapes

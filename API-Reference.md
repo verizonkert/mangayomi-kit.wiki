@@ -10,8 +10,6 @@ All public classes live in package `com.mangayomikit`.
   Same as `fetchExtensions`, but throws on HTTP/network errors.
 - `parseIndex(rawJson: String, itemType: MangayomiItemType? = null, includeDart: Boolean = true): List<MangayomiManifest>`  
   Parses an index JSON string offline.
-- `fetchAllFromMallyd11(includeAnime: Boolean = true, includeManga: Boolean = true, includeNovel: Boolean = true): List<MangayomiManifest>`  
-  Convenience helper for `MALLYD11_ANIME_INDEX`, `MALLYD11_MANGA_INDEX`, and `MALLYD11_NOVEL_INDEX`.
 
 ## `MangayomiKitManager(extensionsRoot: File, httpClient: OkHttpClient = MangayomiJsRuntime.defaultHttpClient)`
 

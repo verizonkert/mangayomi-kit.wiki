@@ -100,9 +100,9 @@ fun main() = runBlocking {
     // 1. Initialize manager pointing to a writable directory
     val manager = MangayomiKitManager(File("extensions/mangayomi"))
 
-    // 2. Fetch Manga extensions from Mallyd11's index (throws on network/HTTP errors)
+    // 2. Fetch Manga extensions from a user-provided repo index URL (throws on network/HTTP errors)
     val mangaExts = MangayomiRepoParser.fetchExtensionsOrThrow(
-        MangayomiRepoParser.MALLYD11_MANGA_INDEX,
+        repoUrl = "https://example.com/mangayomi-extensions/index.json",
         itemType = MangayomiItemType.MANGA
     )
 
