@@ -1,5 +1,3 @@
-# Supported Extensions
-
 `mangayomi-kit` supports **all three Mangayomi media types** for both **JavaScript (`sourceCodeLanguage == 1`)** extensions (executed natively in QuickJS) and **Dart (`sourceCodeLanguage == 0`)** extensions (transpiled to JS at runtime via `DartToJsConverter`, best-effort).
 
 ---
