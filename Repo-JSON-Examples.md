@@ -176,3 +176,89 @@ Example JSON (`itemType: 2`, `isManga: false`):
   }
 ]
 ```
+
+
+---
+
+## 4. Dart-Based Extension Examples (`sourceCodeLanguage: 0`)
+
+Repositories such as `mangayomi-forked/mangayomi-extensions` publish Dart (`dart_eval`) extensions with `"sourceCodeLanguage": 0` and `"sourceCodeUrl"` pointing to a `.dart` file. `mangayomi-kit` transpiles these to JavaScript at runtime via `DartToJsConverter` (`includeDart = true` by default).
+
+Example repo URLs (`mangayomi-forked`):
+```text
+https://raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main/index.json
+https://raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main/anime_index.json
+https://raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main/novel_index.json
+```
+
+Example Dart entries (Manga `itemType: 0`, Anime `itemType: 1`, Novel `itemType: 2`):
+```json
+[
+  {
+    "name": "Anikiga",
+    "id": 554316969,
+    "baseUrl": "https://anikiga.com",
+    "lang": "tr",
+    "typeSource": "madara",
+    "iconUrl": "https://raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main/dart/manga/multisrc/madara/src/tr/anikiga/icon.png",
+    "dateFormat": "d MMMMM yyyy",
+    "dateFormatLocale": "tr",
+    "isNsfw": false,
+    "hasCloudflare": false,
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main/dart/manga/multisrc/madara/madara.dart",
+    "apiUrl": "",
+    "version": "0.1.4",
+    "isManga": true,
+    "itemType": 0,
+    "isFullData": false,
+    "appMinVerReq": "0.5.0",
+    "additionalParams": "",
+    "sourceCodeLanguage": 0,
+    "notes": ""
+  },
+  {
+    "name": "Gogoanime",
+    "id": 1061885186,
+    "baseUrl": "https://anitaku.to",
+    "lang": "en",
+    "typeSource": "single",
+    "iconUrl": "https://raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main/dart/anime/src/en/gogoanime/icon.png",
+    "dateFormat": "",
+    "dateFormatLocale": "",
+    "isNsfw": false,
+    "hasCloudflare": false,
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main/dart/anime/src/en/gogoanime/gogoanime.dart",
+    "apiUrl": "",
+    "version": "0.1.2",
+    "isManga": false,
+    "itemType": 1,
+    "isFullData": false,
+    "appMinVerReq": "0.5.0",
+    "additionalParams": "",
+    "sourceCodeLanguage": 0,
+    "notes": ""
+  },
+  {
+    "name": "RoyalRoad",
+    "id": 1021112861,
+    "baseUrl": "https://royalroad.com",
+    "lang": "en",
+    "typeSource": "single",
+    "iconUrl": "https://raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main/dart/novel/src/en/royalroad/icon.png",
+    "dateFormat": "MMM dd yyyy",
+    "dateFormatLocale": "en",
+    "isNsfw": false,
+    "hasCloudflare": false,
+    "sourceCodeUrl": "https://raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main/dart/novel/src/en/royalroad/royalroad.dart",
+    "apiUrl": "https://royalroad.com",
+    "version": "0.0.1",
+    "isManga": false,
+    "itemType": 2,
+    "isFullData": false,
+    "appMinVerReq": "0.5.0",
+    "additionalParams": "",
+    "sourceCodeLanguage": 0,
+    "notes": ""
+  }
+]
+```
