@@ -1,16 +1,15 @@
-**Getting Started**
+**MangayomiKit Wiki**
 * [[Home]]
-* [[Supported Extensions|Supported-Extensions]]
-* [[Installation]]
-* [[Quick Start|Quick-Start]]
-
-**Developer Guides**
-* [[Browse & Search|Browse-and-Search]]
-* [[Details & Reader|Details-and-Reader]]
-* [[Extension Preferences|Extension-Preferences]]
-* [[Custom OkHttp & Cloudflare|Custom-OkHttp-and-Cloudflare]]
-
-**Reference**
-* [[API Reference|API-Reference]]
-* [[JS Runtime & Shims|JS-Runtime-and-Shims]]
-* [[Troubleshooting]]
+* [[00. Introduction|00-Introduction]]
+* [[01. Architecture|01-Architecture]]
+* [[02. Installation & Setup|02-Installation-and-Setup]]
+* [[03. JavaScript Runtime|03-JavaScript-Runtime]]
+* [[04. Host API Bindings|04-Host-API-Bindings]]
+* [[05. Extension System|05-Extension-System]]
+* [[06. Repository System|06-Repository-System]]
+* [[07. Extension Management|07-Extension-Management]]
+* [[08. Source API|08-Source-API]]
+* [[09. Development|09-Development]]
+* [[10. Integration & Research|10-Integration-and-Research]]
+* [[Repo JSON Examples|Repo-JSON-Examples]]
+* [[Repos & Supported Apps|Ecosystem-and-Repos]]

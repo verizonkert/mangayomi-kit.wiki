@@ -45,6 +45,47 @@ Common index filenames in Mangayomi extension repos:
 - `anime_index.json` — Anime extensions
 - `novel_index.json` — Light Novel extensions
 
+### Mangayomi JSON Schema & Version Compatibility
+
+`mangayomi-kit` targets the **Mangayomi `appMinVerReq >= 0.5.0` JavaScript extension format** (`sourceCodeLanguage: 1`). Each entry in `index.json` / `anime_index.json` / `novel_index.json` follows this schema:
+
+```json
+[
+  {
+    "name": "Example Source",
+    "id": 1234567890,
+    "baseUrl": "https://example.com",
+    "lang": "en",
+    "typeSource": "single",
+    "iconUrl": "https://example.com/icon.png",
+    "dateFormat": "",
+    "dateFormatLocale": "",
+    "isNsfw": false,
+    "hasCloudflare": false,
+    "sourceCodeUrl": "https://raw.githubusercontent.com/.../example.js",
+    "apiUrl": "",
+    "version": "1.0.0",
+    "isManga": true,
+    "itemType": 0,
+    "isFullData": false,
+    "appMinVerReq": "0.5.0",
+    "additionalParams": "",
+    "sourceCodeLanguage": 1,
+    "notes": ""
+  }
+]
+```
+
+| Field | Description |
+| :--- | :--- |
+| `version` | Extension script version (e.g. `"1.0.0"`) |
+| `appMinVerReq` | Minimum Mangayomi app version required by the extension (e.g. `"0.5.0"`) |
+| `itemType` | `0` = Manga, `1` = Anime, `2` = Novel |
+| `sourceCodeLanguage` | `1` = JavaScript (supported), `0` = Dart (skipped) |
+| `sourceCodeUrl` | Direct raw URL to the `.js` extension script |
+
+See [[Repo JSON Examples|Repo-JSON-Examples]] for separate, full JSON examples for **Anime** (`anime_index.json`), **Manga** (`index.json`), and **Novel** (`novel_index.json`).
+
 ---
 
 ## 4. What Is Supported vs. Not Supported
