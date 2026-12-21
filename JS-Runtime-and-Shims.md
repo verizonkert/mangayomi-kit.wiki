@@ -1,6 +1,4 @@
-# JS Runtime & Shims
-
-`MangayomiJsRuntime` executes Mangayomi JS extensions inside a sandboxed **QuickJS** (`quickjs-kt`) instance and exposes the host APIs expected by `DefaultExtension extends MProvider`:
+﻿`MangayomiJsRuntime` executes Mangayomi JS extensions inside a sandboxed **QuickJS** (`quickjs-kt`) instance and exposes the host APIs expected by `DefaultExtension extends MProvider`:
 
 ## Host Globals
 

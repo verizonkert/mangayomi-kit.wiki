@@ -1,6 +1,4 @@
-# Troubleshooting
-
-## Common Errors
+﻿## Common Errors
 
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |

@@ -1,6 +1,4 @@
-# Browse & Search
-
-Once you have a `MangayomiSource`, you can browse **Popular**, **Latest**, and **Search** results with pagination.
+﻿Once you have a `MangayomiSource`, you can browse **Popular**, **Latest**, and **Search** results with pagination.
 
 ## 1. Paginated Browsing
 

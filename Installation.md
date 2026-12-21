@@ -1,6 +1,4 @@
-# Installation
-
-## Requirements
+﻿## Requirements
 
 - **Java / JVM:** JDK 17+
 - **Kotlin:** 2.x (library compiled with Kotlin `2.4.21`)

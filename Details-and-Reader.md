@@ -1,6 +1,4 @@
-# Details & Reader
-
-After a user selects a `MangayomiMediaItem`, fetch its full metadata and chapter/episode list using `source.getDetail(item.link)`.
+﻿After a user selects a `MangayomiMediaItem`, fetch its full metadata and chapter/episode list using `source.getDetail(item.link)`.
 
 ## 1. Fetching Details & Chapters
 

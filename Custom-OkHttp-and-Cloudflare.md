@@ -1,6 +1,4 @@
-# Custom OkHttp & Cloudflare
-
-`mangayomi-kit` does not include a WebView-based Cloudflare solver out of the box. To support Cloudflare-protected sources (`hasCloudflare: true`), custom DNS, or shared cookies, pass your own `OkHttpClient` to `MangayomiKitManager`:
+﻿`mangayomi-kit` does not include a WebView-based Cloudflare solver out of the box. To support Cloudflare-protected sources (`hasCloudflare: true`), custom DNS, or shared cookies, pass your own `OkHttpClient` to `MangayomiKitManager`:
 
 ```kotlin
 import com.mangayomikit.MangayomiKitManager

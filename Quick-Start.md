@@ -1,6 +1,4 @@
-# Quick Start
-
-## 1. Create a `MangayomiKitManager`
+﻿## 1. Create a `MangayomiKitManager`
 
 Point the manager to any writable directory for storing installed extension scripts and manifests:
 

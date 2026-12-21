@@ -1,6 +1,4 @@
-# Extension Preferences
-
-Some Mangayomi extensions expose configurable settings (such as mirror domains, image quality, or title language) via `getSourcePreferences()`.
+﻿Some Mangayomi extensions expose configurable settings (such as mirror domains, image quality, or title language) via `getSourcePreferences()`.
 
 ## 1. Read Available Preferences
 
