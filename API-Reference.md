@@ -4,11 +4,11 @@ All public classes live in package `com.mangayomikit`.
 
 ## `MangayomiRepoParser`
 
-- `fetchExtensions(repoUrl: String, itemType: MangayomiItemType? = null): List<MangayomiManifest>`  
-  Fetches a Mangayomi index JSON and returns JS extensions (`sourceCodeLanguage == 1`). Returns an empty list on network failure.
-- `fetchExtensionsOrThrow(repoUrl: String, itemType: MangayomiItemType? = null): List<MangayomiManifest>`  
+- `fetchExtensions(repoUrl: String, itemType: MangayomiItemType? = null, includeDart: Boolean = true): List<MangayomiManifest>`  
+  Fetches a Mangayomi index JSON and returns JS (`sourceCodeLanguage == 1`) and Dart (`sourceCodeLanguage == 0`, when `includeDart = true`) extensions. Returns an empty list on network failure.
+- `fetchExtensionsOrThrow(repoUrl: String, itemType: MangayomiItemType? = null, includeDart: Boolean = true): List<MangayomiManifest>`  
   Same as `fetchExtensions`, but throws on HTTP/network errors.
-- `parseIndex(rawJson: String, itemType: MangayomiItemType? = null): List<MangayomiManifest>`  
+- `parseIndex(rawJson: String, itemType: MangayomiItemType? = null, includeDart: Boolean = true): List<MangayomiManifest>`  
   Parses an index JSON string offline.
 - `fetchAllFromMallyd11(includeAnime: Boolean = true, includeManga: Boolean = true, includeNovel: Boolean = true): List<MangayomiManifest>`  
   Convenience helper for `MALLYD11_ANIME_INDEX`, `MALLYD11_MANGA_INDEX`, and `MALLYD11_NOVEL_INDEX`.

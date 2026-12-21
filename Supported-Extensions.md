@@ -1,6 +1,6 @@
 # Supported Extensions
 
-`mangayomi-kit` supports **all three Mangayomi media types** as long as the extension is written in **JavaScript** (`sourceCodeLanguage == 1`).
+`mangayomi-kit` supports **all three Mangayomi media types** for both **JavaScript (`sourceCodeLanguage == 1`)** extensions (executed natively in QuickJS) and **Dart (`sourceCodeLanguage == 0`)** extensions (transpiled to JS at runtime via `DartToJsConverter`, best-effort).
 
 ---
 
@@ -47,7 +47,7 @@ Common index filenames in Mangayomi extension repos:
 
 ### Mangayomi JSON Schema & Version Compatibility
 
-`mangayomi-kit` targets the **Mangayomi `appMinVerReq >= 0.5.0` JavaScript extension format** (`sourceCodeLanguage: 1`). Each entry in `index.json` / `anime_index.json` / `novel_index.json` follows this schema:
+`mangayomi-kit` targets the **Mangayomi `appMinVerReq >= 0.5.0` JavaScript (`sourceCodeLanguage: 1`) and `dart_eval` (`sourceCodeLanguage: 0`) extension formats**. Each entry in `index.json` / `anime_index.json` / `novel_index.json` follows this schema:
 
 ```json
 [
@@ -81,8 +81,8 @@ Common index filenames in Mangayomi extension repos:
 | `version` | Extension script version (e.g. `"1.0.0"`) |
 | `appMinVerReq` | Minimum Mangayomi app version required by the extension (e.g. `"0.5.0"`) |
 | `itemType` | `0` = Manga, `1` = Anime, `2` = Novel |
-| `sourceCodeLanguage` | `1` = JavaScript (supported), `0` = Dart (skipped) |
-| `sourceCodeUrl` | Direct raw URL to the `.js` extension script |
+| `sourceCodeLanguage` | `1` = JavaScript (native QuickJS), `0` = Dart (best-effort transpiled via `DartToJsConverter`) |
+| `sourceCodeUrl` | Direct raw URL to the `.js` or `.dart` extension script |
 
 See [[Repo JSON Examples|Repo-JSON-Examples]] for separate, full JSON examples for **Anime** (`anime_index.json`), **Manga** (`index.json`), and **Novel** (`novel_index.json`).
 
@@ -92,8 +92,8 @@ See [[Repo JSON Examples|Repo-JSON-Examples]] for separate, full JSON examples f
 
 | Feature | Supported? | Notes |
 | :--- | :--- | :--- |
-| **JavaScript extensions (`sourceCodeLanguage == 1`)** | Yes | Executed in QuickJS (`DefaultExtension extends MProvider`) |
-| **Dart extensions (`sourceCodeLanguage == 0`)** | No | Automatically filtered out by `MangayomiRepoParser` |
+| **JavaScript extensions (`sourceCodeLanguage == 1`)** | Yes | Executed natively in QuickJS (`DefaultExtension extends MProvider`) |
+| **Dart extensions (`sourceCodeLanguage == 0`)** | Best-effort | Transpiled to JS by `DartToJsConverter` (`includeDart = true` by default; pass `includeDart = false` to skip) |
 | **Multi-language / NSFW / single-source JS** | Yes | Exposed via `manifest.lang`, `manifest.isNsfw`, etc. |
 | **Custom HTTP headers / Cookies** | Yes | `source.getHeaders()`, `page.headers`, `video.headers`, or custom `OkHttpClient` |
 | **Built-in WebView Cloudflare bypass** | No | Pass your own `OkHttpClient` with a `CookieJar` / WebView solver if needed |
