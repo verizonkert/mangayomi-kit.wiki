@@ -1,7 +1,3 @@
-# 12. Security & Limitations
-
----
-
 ## Runtime Isolation
 
 - Every extension call executes in a fresh, isolated **QuickJS** (`quickjs-kt`) instance created per call inside `MangayomiJsRuntime`.
