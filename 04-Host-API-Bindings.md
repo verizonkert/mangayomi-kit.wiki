@@ -1,5 +1,3 @@
-# 04. Host API Bindings
-
 `MangayomiJsRuntime` exposes Mangayomi's expected JavaScript globals inside `HOST_SHIM_JS`, backed by Kotlin implementations in `bindHostApis`. This page explains **what** each binding provides and **why** specific behaviors are implemented.
 
 ---

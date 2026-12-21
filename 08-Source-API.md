@@ -1,5 +1,3 @@
-# 08. Source API
-
 ## `MangayomiSource`
 
 `MangayomiSource` is the primary high-level Kotlin API for interacting with a loaded extension. It wraps `MangayomiManifest` and `MangayomiJsRuntime`, exposing metadata properties and `suspend` methods.

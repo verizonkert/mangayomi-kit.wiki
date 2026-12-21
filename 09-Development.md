@@ -1,5 +1,3 @@
-# 09. Development
-
 ## Building & Publishing from Source
 
 ```bash

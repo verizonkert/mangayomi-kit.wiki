@@ -1,5 +1,3 @@
-# 05. Extension System
-
 ## Extension Architecture
 
 Every Mangayomi extension is a self-contained script file hosted in a repository (typically on GitHub). In JavaScript extensions (`sourceCodeLanguage == 1`), the file defines metadata (`mangayomiSources`) and exports `class DefaultExtension extends MProvider`:

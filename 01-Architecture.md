@@ -1,5 +1,3 @@
-# 01. Architecture
-
 ## System Architecture
 
 `mangayomi-kit` is organized into four distinct layers so that repository discovery, disk management, typed Kotlin APIs, and JavaScript execution remain cleanly separated:

@@ -1,5 +1,3 @@
-# 10. Integration & Research
-
 ## Integrating with Host Apps (e.g., Tarina)
 
 `mangayomi-kit` is designed to sit cleanly alongside other extension kits (such as `aidoku-kit` or `seanime-kit`):

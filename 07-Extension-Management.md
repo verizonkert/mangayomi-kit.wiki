@@ -1,5 +1,3 @@
-# 07. Extension Management
-
 ## `MangayomiKitManager`
 
 `MangayomiKitManager` manages the on-disk storage, discovery, in-memory `MangayomiSource` caching, and preference state for installed extensions:

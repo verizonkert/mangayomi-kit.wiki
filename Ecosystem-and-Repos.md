@@ -1,5 +1,3 @@
-# Extension Repositories & Supported Apps
-
 ## Mangayomi Upstream & Forks
 
 The original upstream Mangayomi repository was deleted. Active community forks and mirrors:

@@ -1,5 +1,3 @@
-# 03. JavaScript Runtime
-
 ## Why QuickJS (`quickjs-kt`)?
 
 `mangayomi-kit` embeds QuickJS via `io.github.dokar3:quickjs-kt:1.1.0` rather than using an Android `WebView`, Nashorn, or GraalJS:

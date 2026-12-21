@@ -1,5 +1,3 @@
-# 06. Repository System
-
 ## How Mangayomi Repositories Work
 
 Mangayomi extension repositories are static JSON index files—commonly hosted on GitHub Raw or GitHub Pages—separated by media type:

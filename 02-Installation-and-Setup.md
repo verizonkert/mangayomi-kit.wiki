@@ -1,5 +1,3 @@
-# 02. Installation & Setup
-
 ## Requirements
 
 - **JDK:** 17 or higher (`jvmToolchain(17)` is configured in `build.gradle.kts`).

@@ -1,5 +1,3 @@
-# MangayomiKit Wiki
-
 **Technical Documentation & Developer Reference** for `mangayomi-kit` (`com.github.verizonkert:mangayomi-kit:0.1.0`).
 
 `mangayomi-kit` is a standalone, UI-agnostic **Kotlin/JVM & Android** library for discovering, installing, and executing **Mangayomi-compatible extensions** inside a sandboxed **QuickJS** runtime (`quickjs-kt`). It supports **Manga**, **Anime**, and **Light Novel** extensions—both native JavaScript (`sourceCodeLanguage == 1`) and best-effort transpiled Dart (`sourceCodeLanguage == 0`) extensions.

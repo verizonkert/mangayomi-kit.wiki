@@ -1,5 +1,3 @@
-# 00. Introduction
-
 ## What is MangayomiKit?
 
 `mangayomi-kit` is a lightweight, UI-agnostic **Kotlin/JVM library** (`com.github.verizonkert:mangayomi-kit`) that fetches, installs, and executes **Mangayomi-compatible extensions** in any JVM or Android application using an embedded **QuickJS** JavaScript engine (`io.github.dokar3:quickjs-kt`).
