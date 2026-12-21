@@ -17,6 +17,13 @@
 
 ### Guides & Reference
 - [[API Reference|API-Reference]]
+- [[Quick Start|Quick-Start]]
+- [[Installation|Installation]]
+- [[Browse and Search|Browse-and-Search]]
+- [[Details and Reader|Details-and-Reader]]
+- [[Extension Preferences|Extension-Preferences]]
+- [[Custom OkHttp and Cloudflare|Custom-OkHttp-and-Cloudflare]]
+- [[JS Runtime and Shims|JS-Runtime-and-Shims]]
 - [[Supported Extensions|Supported-Extensions]]
 - [[Repo JSON Examples|Repo-JSON-Examples]]
 - [[Ecosystem & Repos|Ecosystem-and-Repos]]
