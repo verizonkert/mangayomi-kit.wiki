@@ -1,7 +1,3 @@
-# 14. References
-
----
-
 ## Repository
 
 - **GitHub:** [https://github.com/verizonkert/mangayomi-kit](https://github.com/verizonkert/mangayomi-kit)
