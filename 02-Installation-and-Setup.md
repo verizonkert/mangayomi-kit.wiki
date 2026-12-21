@@ -2,41 +2,15 @@
 
 ## Requirements
 
-- **JDK:** 17+ (`jvmToolchain(17)`)
-- **Kotlin:** 2.x (compiled with Kotlin `2.4.21`)
-- **Android (if used in an Android app):** `minSdk` 24+
+- **JDK:** 17 or higher (`jvmToolchain(17)` is configured in `build.gradle.kts`).
+- **Kotlin:** 2.x (library is compiled with Kotlin `2.4.21`, `kotlinx-coroutines-core:1.10.1`, `kotlinx-serialization-json:1.7.3`).
+- **Android (optional):** `minSdk` 24+ if embedding into an Android app.
 
 ## Gradle Installation
 
-### Option 1: Local Maven (`publishToMavenLocal`)
+### Option 1: GitHub Maven Repository (`mvn-repo`) — Recommended for Consumers
 
-In the `mangayomi-kit` root directory:
-
-```bash
-./gradlew publishToMavenLocal
-```
-
-In your app's `settings.gradle.kts`:
-
-```kotlin
-dependencyResolutionManagement {
-    repositories {
-        google()
-        mavenCentral()
-        mavenLocal()
-    }
-}
-```
-
-In your module's `build.gradle.kts`:
-
-```kotlin
-dependencies {
-    implementation("com.github.verizonkert:mangayomi-kit:0.1.0")
-}
-```
-
-### Option 2: GitHub Maven (`mvn-repo`)
+Add the `mvn-repo` branch of `verizonkert/mangayomi-kit` to your `settings.gradle.kts`:
 
 ```kotlin
 dependencyResolutionManagement {
@@ -48,13 +22,45 @@ dependencyResolutionManagement {
 }
 ```
 
+Then add the dependency in your module's `build.gradle.kts`:
+
 ```kotlin
 dependencies {
     implementation("com.github.verizonkert:mangayomi-kit:0.1.0")
 }
 ```
 
-## Maven Configuration
+> **Why `api` dependencies matter:** `build.gradle.kts` exposes `kotlinx-coroutines-core` and `okhttp3:okhttp` as `api` dependencies so your app can pass its own `OkHttpClient` and call `suspend` functions without version conflicts.
+
+### Option 2: Local Maven (`publishToMavenLocal`) — Recommended for Local Development
+
+If you are modifying `mangayomi-kit` locally alongside your app, publish it to `~/.m2/repository`:
+
+```bash
+./gradlew publishToMavenLocal
+```
+
+Enable `mavenLocal()` in your app's `settings.gradle.kts`:
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        mavenLocal()
+    }
+}
+```
+
+And declare the same dependency:
+
+```kotlin
+dependencies {
+    implementation("com.github.verizonkert:mangayomi-kit:0.1.0")
+}
+```
+
+## Maven Configuration (`pom.xml`)
 
 ```xml
 <dependency>
@@ -66,37 +72,58 @@ dependencies {
 
 ## Android Integration
 
-1. Add `INTERNET` permission in `AndroidManifest.xml`:
+1. **Network Permission:** Ensure `INTERNET` is declared in `AndroidManifest.xml`:
    ```xml
    <uses-permission android:name="android.permission.INTERNET" />
    ```
-2. Store extensions inside `File(context.filesDir, "mangayomi_extensions")`.
-3. Note: `quickjs-kt` bundles native `.so` libraries for Android ABIs (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`).
+2. **Storage Directory:** Store installed extensions inside app-private internal storage so no external storage permissions are needed and extensions are cleaned up on app uninstall:
+   ```kotlin
+   val extensionsDir = File(context.filesDir, "mangayomi_extensions")
+   val manager = MangayomiKitManager(extensionsDir, sharedOkHttpClient)
+   ```
+3. **Native Binaries:** `io.github.dokar3:quickjs-kt:1.1.0` bundles QuickJS JNI `.so` libraries for `arm64-v8a`, `armeabi-v7a`, `x86`, and `x86_64`.
 
 ## JVM Integration
 
-Use any writable directory (`File("extensions/mangayomi")` or `Files.createTempDirectory(...)`). Call `suspend` functions from `runBlocking` or your coroutine scope.
+On desktop or server JVMs, pass any writable `java.io.File` directory (e.g., `File("extensions/mangayomi")` or `Files.createTempDirectory(...).toFile()`). All `MangayomiRepoParser`, `MangayomiKitManager` install methods, and `MangayomiSource` methods are `suspend` functions, so call them from `runBlocking` or a `CoroutineScope`.
 
-## Initialization & First Extension
+## End-to-End First Example
+
+The snippet below demonstrates the complete lifecycle: fetching a repository index, installing an extension to disk, loading a cached `MangayomiSource`, browsing popular titles, and fetching chapter pages.
 
 ```kotlin
 import com.mangayomikit.MangayomiItemType
 import com.mangayomikit.MangayomiKitManager
 import com.mangayomikit.MangayomiRepoParser
+import kotlinx.coroutines.runBlocking
 import java.io.File
 
-suspend fun mainExample() {
+fun main() = runBlocking {
+    // 1. Initialize manager pointing to a writable directory
     val manager = MangayomiKitManager(File("extensions/mangayomi"))
 
+    // 2. Fetch Manga extensions from Mallyd11's index (throws on network/HTTP errors)
     val mangaExts = MangayomiRepoParser.fetchExtensionsOrThrow(
-        "https://raw.githubusercontent.com/Mallyd11/mangayomi-anime-extensions/main/index.json",
+        MangayomiRepoParser.MALLYD11_MANGA_INDEX,
         itemType = MangayomiItemType.MANGA
     )
 
+    // 3. Download and save manifest.json + extension.js to disk
     val installed = manager.installFromRemote(mangaExts.first())
+
+    // 4. Create (or retrieve cached) MangayomiSource
     val source = manager.getOrLoadSource(installed)
 
+    // 5. Execute extension methods
     val popular = source.getPopular(page = 1)
     println("Loaded ${popular.list.size} items from ${source.name}")
+
+    val firstItem = popular.list.firstOrNull() ?: return@runBlocking
+    val details = source.getDetail(firstItem.link)
+    println("${details.name} (${details.parsedStatus()}) - ${details.chapters.size} chapters")
+
+    val firstChapter = details.chapters.firstOrNull() ?: return@runBlocking
+    val pages = source.getPageList(firstChapter.url)
+    println("First chapter has ${pages.size} pages")
 }
 ```

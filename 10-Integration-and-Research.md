@@ -1,46 +1,46 @@
 # 10. Integration & Research
 
-## Integrating with Tarina / Host Apps
+## Integrating with Host Apps (e.g., Tarina)
 
-`mangayomi-kit` follows the same manager/source pattern as `seanime-kit` and `aidoku-kit`:
-- Instantiate one `MangayomiKitManager` backed by app-private storage (`File(context.filesDir, "mangayomi_extensions")`) and your app's shared `OkHttpClient`.
-- Map `MangayomiMediaItem`, `MangayomiMediaDetails`, `MangayomiChapter`, and `MangayomiPage` / `MangayomiVideo` into your app's domain models.
-
-## Extension Repository Compatibility
-
-See [[Repos & Supported Apps|Ecosystem-and-Repos]] for active Mangayomi forks (`mangayomi-f`), community repositories, and compatible apps (`AnymeX`, `Azyx`, `Dartotsu`, etc.).
+`mangayomi-kit` is designed to sit cleanly alongside other extension kits (such as `aidoku-kit` or `seanime-kit`):
+1. **Single Manager Instance:** Instantiate one `MangayomiKitManager` backed by app-private storage (`File(context.filesDir, "mangayomi_extensions")`) and your app's shared `OkHttpClient`.
+2. **Persist User Preferences:** `MangayomiKitManager` keeps preferences in an in-memory `ConcurrentHashMap`. Persist user-edited extension settings in Room/DataStore/SharedPreferences and replay them via `manager.setPreference(extId, key, value)` on app startup.
+3. **Forward Headers to Media Loaders:** Always pass `source.getHeaders(url)` (and per-item `MangayomiPage.headers` / `MangayomiVideo.headers`) to Coil, Glide, or ExoPlayer/Media3—many hosts return HTTP 403 without the expected `Referer` or `User-Agent`.
 
 ## Data Model Mapping
 
-| MangayomiKit Model | Typical App Equivalent |
+| MangayomiKit Model | Typical Host App Equivalent |
 | :--- | :--- |
-| `MangayomiMediaItem` | Catalog / Search Card (`title`, `url`, `coverUrl`) |
+| `MangayomiMediaItem` | Catalog / Search Card (`title`, `url`, `coverUrl`, `description`) |
 | `MangayomiMediaDetails` | Media Info (`author`, `artist`, `genre`, `status`, `chapters`) |
-| `MangayomiChapter` | Chapter / Episode (`name`, `url`, `chapterNumber`, `scanlator`) |
+| `MangayomiChapter` | Chapter / Episode (`name`, `url`, `chapterNumber`, `scanlator`, `dateUpload`) |
 | `MangayomiPage` | Reader Image (`url`, `headers`, `index`) |
-| `MangayomiVideo` | Video Stream (`url`, `quality`, `headers`, `subtitles`, `audios`) |
+| `MangayomiVideo` | Video Stream (`url`, `quality`, `originalUrl`, `headers`, `subtitles`, `audios`) |
 
-## Network Compatibility
+## Networking, DNS & Cloudflare
 
-- `defaultHttpClient` sorts IPv4 (`Inet4Address`) ahead of IPv6 during DNS lookup to prevent IPv6 timeout stalls on Android emulators and mobile networks.
-- Pass your own `OkHttpClient` with a `CookieJar` and matching `User-Agent` to share Cloudflare clearance cookies from a WebView.
+- **IPv4-First DNS:** `MangayomiJsRuntime.defaultHttpClient` and `MangayomiRepoParser` sort `Inet4Address` ahead of `Inet6Address` in `OkHttpClient.dns`. This avoids multi-second IPv6 connection stalls on Android emulators and mobile networks with broken IPv6 routing.
+- **Cloudflare & Anti-Bot Sites:** `mangayomi-kit` does not include a built-in WebView solver. For sites with `manifest.hasCloudflare == true` or HTTP 403/503 responses:
+  1. Solve the challenge in an Android `WebView` to obtain `cf_clearance` cookies.
+  2. Store those cookies in a shared `CookieJar` attached to the `OkHttpClient` passed into `MangayomiKitManager`.
+  3. Ensure the `WebView` and `OkHttpClient` use the exact same `User-Agent` string, because Cloudflare binds `cf_clearance` to the `User-Agent`.
 
 ## Security Considerations
 
-- Extensions run in a sandboxed QuickJS environment with no filesystem or Android Context access.
-- Network requests go through your configured `OkHttpClient` (`Client`). Only install extensions from repositories you trust.
+- **Sandboxed Execution:** Extensions run inside QuickJS with no access to `java.io.File`, `java.lang.Runtime`, or Android `Context`.
+- **Network Trust:** Extensions *can* make arbitrary HTTP requests through `Client` (and read/write their own `preferencesStore`). Only install extensions from repositories you trust, and consider adding an OkHttp `Interceptor` if you want to restrict or log outbound domains.
 
-## Performance
+## Performance Characteristics
 
-- `MangayomiKitManager` caches loaded `MangayomiSource` instances in memory.
-- Each `MangayomiSource` call creates an isolated QuickJS context and frees its DOM node map on completion, keeping memory bounded.
+- **Source Caching:** `MangayomiKitManager` caches `MangayomiSource` instances in `ConcurrentHashMap<Long, MangayomiSource>`, avoiding repeated disk reads of `manifest.json` and `extension.js`.
+- **Bounded DOM Memory:** Each `MangayomiSource` call creates a fresh QuickJS context and frees its `domNodes` map upon completion, preventing memory leaks during long browsing sessions.
 
 ## Known Limitations
 
-- **No Dart execution:** Dart extensions (`sourceCodeLanguage == 0`) are ignored.
-- **No built-in Cloudflare solver:** Sites returning HTTP 403/503 challenges require a custom `OkHttpClient` / WebView `CookieJar`.
-- **In-memory preferences:** `MangayomiKitManager.setPreference` stores values in memory; persist them in your app's database/SharedPreferences across app restarts.
+- **Best-Effort Dart Support:** `DartToJsConverter` handles common `dart_eval` patterns, but complex Dart-only libraries or edge-case syntax may fail compared to native JS (`sourceCodeLanguage == 1`).
+- **No Built-in Cloudflare Solver:** Requires a host-app `WebView` + `CookieJar`.
+- **In-Memory Preferences:** `MangayomiKitManager` does not write preferences to disk; the host app is responsible for persistence across restarts.
 
 ## Licensing
 
-`mangayomi-kit` is licensed under the **Apache License 2.0** (`LICENSE`).
+`mangayomi-kit` is licensed under the **Apache License 2.0** (see `LICENSE` in the repository root).

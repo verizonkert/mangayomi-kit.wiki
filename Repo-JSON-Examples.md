@@ -1,5 +1,3 @@
-# Repository JSON Examples
-
 Mangayomi extension repositories publish separate JSON index files for **Anime**, **Manga**, and **Light Novels**.
 
 ---

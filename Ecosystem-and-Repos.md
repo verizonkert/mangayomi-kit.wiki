@@ -10,7 +10,7 @@ The original upstream Mangayomi repository was deleted. Active community forks a
 
 ## Community Extension Repositories
 
-> **Note:** `mangayomi-kit` executes **JavaScript extensions (`sourceCodeLanguage == 1`)** only. Dart extensions (`sourceCodeLanguage == 0`) are automatically skipped.
+> **Note on JS vs. Dart:** `mangayomi-kit` executes **JavaScript extensions (`sourceCodeLanguage == 1`)** natively and **Dart extensions (`sourceCodeLanguage == 0`)** via best-effort `DartToJsConverter` transpilation (`includeDart = true` by default). Pass `includeDart = false` to `MangayomiRepoParser.fetchExtensions(...)` if you want strictly native JS extensions.
 
 ### 1. Mallyd11 (`Mallyd11/mangayomi-anime-extensions`)
 Repo: [github.com/Mallyd11/mangayomi-anime-extensions](https://github.com/Mallyd11/mangayomi-anime-extensions)
