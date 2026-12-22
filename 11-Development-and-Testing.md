@@ -1,58 +1,82 @@
-## Building & Publishing from Source
+## Building from Source
 
 ```bash
-# Compile & run unit and integration tests
+# Compile library and run tests
 ./gradlew test
 
-# Publish to local Maven (~/.m2/repository) for local app testing
+# Build library JAR
+./gradlew jar
+
+# Publish to local Maven (~/.m2/repository)
 ./gradlew publishToMavenLocal
 
-# Publish to build/mvn-repo (for the GitHub mvn-repo branch)
+# Publish to build/mvn-repo
 ./gradlew publishMavenPublicationToMvnRepoRepository
 ```
 
-`build.gradle.kts` also configures `withSourcesJar()` and `withJavadocJar()` so consumers get source navigation and KDoc tooltips in Android Studio / IntelliJ IDEA.
+---
 
-## Debugging JavaScript Extensions
+## Development Environment
 
-1. **Console Output:** All `console.log`, `console.info`, `console.warn`, and `console.error` calls inside JS extensions are forwarded via `__m_log` to Kotlin stdout:
-   ```text
-   [MangayomiJS][INFO] ...
-   [MangayomiJS][WARN] ...
-   [MangayomiJS][ERROR] ...
-   ```
-2. **Decode Warnings:** If an extension returns malformed JSON or unexpected types, `MangayomiJsRuntime` logs `[MangayomiJsRuntime] <method> decode failed: ...` before returning a safe default.
-3. **HTTP + JS Stacktraces:** When an extension crashes after an HTTP `>= 400` response, the thrown `RuntimeException` includes both the HTTP status/URL and the QuickJS stacktrace.
+- **JDK:** 17 (`jvmToolchain(17)` in `build.gradle.kts`)
+- **Kotlin:** `2.4.21` (with `kotlinx.serialization`)
+- **Gradle:** `8.11.1` (wrapper included: `./gradlew` / `.\gradlew.bat`)
+- **Android Sample:** `:android-sample` module (AGP `8.8.2`, Jetpack Compose)
 
-## Adding New Host Bindings
+---
 
-If an extension relies on a global API or helper not yet in `MangayomiJsRuntime`:
-1. **Native Kotlin bridge (if JVM/network/crypto is needed):** Register a synchronous `quickJs.function("__m_...")` or suspending `quickJs.asyncFunction("__m_...")` inside `MangayomiJsRuntime.bindHostApis(quickJs, lastHttpFailure)`.
-2. **JS shim:** Expose or wrap it inside `HOST_SHIM_JS` (e.g., as a method on `Element`, `CryptoJS`, or a global function).
-3. **Dart support (if applicable):** If Dart extensions also use it, check whether `DartToJsConverter.kt` needs a syntax rewrite rule or `HOST_SHIM_JS` needs a Dart-named alias.
-4. **Tests:** Add a unit test in `src/test/kotlin/com/mangayomikit/MangayomiKitTest.kt`.
+## Debugging JavaScript
 
-## Test Suite (`MangayomiKitTest.kt`)
+- QuickJS `console.log(...)` / `console.warn(...)` / `console.error(...)` output is printed directly to standard output.
+- Runtime exceptions include the JS stacktrace and line number plus the last HTTP `4xx`/`5xx` status/URL if a network failure preceded the JS error.
 
-The test suite covers:
-- **Offline index parsing:** `parseIndex` filtering for `sourceCodeLanguage == 1` vs. `includeDart = true/false` and `MangayomiItemType` mapping.
-- **QuickJS runtime shims:** End-to-end mock `DefaultExtension` verifying `Document`, `Element`, `SharedPreferences`, `CryptoJS.SHA256`, `String.prototype.substringBetween`, `getDetail`, and `getPageList` normalization.
-- **Live repository & Dart transpilation tests:** Fetching from `Mallyd11/mangayomi-anime-extensions` and `mangayomi-forked/mangayomi-extensions` to validate real-world compatibility.
+---
 
-## Dependencies (`build.gradle.kts`)
+## Testing Runtime
 
-| Dependency | Purpose |
-| :--- | :--- |
-| `kotlinx-coroutines-core:1.10.1` (`api`) | `suspend` APIs and `Dispatchers.IO` execution |
-| `kotlinx-serialization-json:1.7.3` | Manifest & response JSON serialization |
-| `io.github.dokar3:quickjs-kt:1.1.0` | Cross-platform QuickJS engine (JVM + Android JNI) |
-| `okhttp3:okhttp:4.12.0` (`api`) | HTTP client, redirects, and custom DNS |
-| `jsoup:1.18.1` | HTML parsing, CSS selectors, and XPath queries |
-| `org.json:json:20240303` | Flexible `JSONObject`/`JSONArray` parsing for repo indexes & bridges |
-| `junit:junit:4.13.2` (`test`) | Unit and integration testing |
+Offline and unit tests in `src/test/kotlin/com/mangayomikit/MangayomiKitTest.kt` verify:
+- `MangayomiRepoParser.parseIndex` filtering (`sourceCodeLanguage`, `MangayomiItemType`, wrapper JSON objects)
+- `MangayomiKitManager` install/uninstall/preferences lifecycle
+- `MangayomiJsRuntime` execution of `MProvider` methods
+
+---
+
+## Testing Dart Conversion
+
+Run the Dart transpiler and live `mangayomi-forked` Dart tests:
+```bash
+./gradlew :test --tests "com.mangayomikit.MangayomiKitTest.test dart extensions from mangayomi-forked" --info
+```
+For targeted inspection of failing transpiled lines, `MangayomiKitTest` prints the surrounding lines of `DartToJsConverter.convert(...)` output at the reported JS error line.
+
+---
+
+## Extension Compatibility Testing
+
+Live repository tests validate real-world JS and Dart extensions across community repos (`Mallyd11`, `tympanicblock61`, `Swakshan`, `KR-42`, `mangayomi-forked`, `NicoBanjero`):
+```bash
+./gradlew :test --tests "com.mangayomikit.MangayomiKitTest.test all mangayomi-forked sources" --info
+```
+
+---
+
+## Dependency Management
+
+Dependencies are declared in `build.gradle.kts`:
+- `kotlinx-coroutines-core:1.10.1`
+- `kotlinx-serialization-json:1.7.3`
+- `io.github.dokar3:quickjs-kt:1.1.0`
+- `com.squareup.okhttp3:okhttp:4.12.0`
+- `org.jsoup:jsoup:1.18.1`
+- `org.json:json:20240303`
+- `junit:junit:4.13.2` *(test only)*
+
+---
 
 ## Release Process
 
-1. Update `version` in `build.gradle.kts` (currently `0.1.0`).
-2. Run `./gradlew test` and `./gradlew publishMavenPublicationToMvnRepoRepository`.
-3. Tag the release (e.g., `git tag -a v0.1.0 -m "Release v0.1.0"`).
+1. Run offline and live tests (`./gradlew test`).
+2. Bump `version` in `build.gradle.kts` if releasing a new version.
+3. Publish artifacts (`./gradlew publishToMavenLocal` or `publishMavenPublicationToMvnRepoRepository`).
+4. Create an annotated Git tag (e.g., `git tag -a v0.1.0 -m "..."`) and push (`git push origin v0.1.0`).
+5. Create a GitHub Release from the tag with release notes.

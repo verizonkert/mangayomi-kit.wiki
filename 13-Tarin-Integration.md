@@ -1,44 +1,100 @@
-## Integrating with Host Apps (e.g., Tarina)
+## Integration Architecture
 
-`mangayomi-kit` is designed to sit cleanly alongside other extension kits (such as `aidoku-kit` or `seanime-kit`):
-1. **Single Manager Instance:** Instantiate one `MangayomiKitManager` backed by app-private storage (`File(context.filesDir, "mangayomi_extensions")`) and your app's shared `OkHttpClient`.
-2. **Persist User Preferences:** `MangayomiKitManager` keeps preferences in an in-memory `ConcurrentHashMap`. Persist user-edited extension settings in Room/DataStore/SharedPreferences and replay them via `manager.setPreference(extId, key, value)` on app startup.
-3. **Forward Headers to Media Loaders:** Always pass `source.getHeaders(url)` (and per-item `MangayomiPage.headers` / `MangayomiVideo.headers`) to Coil, Glide, or ExoPlayer/Media3—many hosts return HTTP 403 without the expected `Referer` or `User-Agent`.
+Host apps (such as **Tarin**) integrate `mangayomi-kit` as a headless scraper backend behind their own repository/source abstraction:
+
+```text
+Host App UI (Browse / Search / Reader / Player / Downloader)
+   │
+   ▼
+Source Adapter (maps MangayomiSource -> Host App models)
+   │
+   ├── MangayomiRepoParser (fetches index.json / anime_index.json / novel_index.json)
+   └── MangayomiKitManager (installs, caches, manages prefs, loads MangayomiSource)
+          │
+          ▼
+       MangayomiJsRuntime (+ DartToJsConverter) -> OkHttpClient -> Remote Site
+```
+
+---
+
+## Adding `MangayomiKit`
+
+Add the `mvn-repo` repository (or `mavenLocal()`) and dependency in your app's Gradle config:
+
+```kotlin
+dependencies {
+    implementation("com.github.verizonkert:mangayomi-kit:0.1.0")
+}
+```
+
+---
+
+## Repository Integration
+
+Let users add any Mangayomi repository URL (`index.json`, `anime_index.json`, `novel_index.json`) and fetch manifests via:
+
+```kotlin
+val manifests = MangayomiRepoParser.fetchExtensionsOrThrow(
+    repoUrl = userRepoUrl,
+    itemType = null,      // or filter to MANGA / ANIME / NOVEL
+    includeDart = true    // includes sourceCodeLanguage == 0 & 1
+)
+```
+
+---
+
+## Extension Runtime Integration
+
+Initialize a single `MangayomiKitManager` with an app-private directory and your shared `OkHttpClient`:
+
+```kotlin
+val manager = MangayomiKitManager(
+    extensionsRoot = File(context.filesDir, "mangayomi_extensions"),
+    httpClient = appOkHttpClient
+)
+```
+
+---
+
+## Source Adapter
+
+Wrap `MangayomiSource` in an adapter implementing your app's source interface:
+- `getPopular(page)` / `getLatestUpdates(page)` / `search(query, page, filtersJson)` → catalog screens
+- `getDetail(url)` → detail & chapter/episode list screen
+- `getSourcePreferencesJson()` & `manager.setPreference(...)` → extension settings screen
+
+---
 
 ## Data Model Mapping
 
-| MangayomiKit Model | Typical Host App Equivalent |
-| :--- | :--- |
-| `MangayomiMediaItem` | Catalog / Search Card (`title`, `url`, `coverUrl`, `description`) |
-| `MangayomiMediaDetails` | Media Info (`author`, `artist`, `genre`, `status`, `chapters`) |
-| `MangayomiChapter` | Chapter / Episode (`name`, `url`, `chapterNumber`, `scanlator`, `dateUpload`) |
-| `MangayomiPage` | Reader Image (`url`, `headers`, `index`) |
-| `MangayomiVideo` | Video Stream (`url`, `quality`, `originalUrl`, `headers`, `subtitles`, `audios`) |
+| `mangayomi-kit` Model | Host App Concept | Key Fields |
+| :--- | :--- | :--- |
+| `MangayomiManifest` | Extension / Source metadata | `id`, `name`, `lang`, `baseUrl`, `parsedItemType`, `sourceCodeLanguage` |
+| `MangayomiMediaItem` | Catalog / Search card | `name`, `link`, `imageUrl`, `description` |
+| `MangayomiMediaDetails` | Title details | `name`, `author`, `artist`, `description`, `genre`, `parsedStatus()`, `chapters` |
+| `MangayomiChapter` | Chapter / Episode | `name`, `url`, `chapterNumber`, `dateUpload`, `scanlator` |
+| `MangayomiPage` | Manga reader page | `url`, `index`, `headers` |
+| `MangayomiVideo` | Anime video stream | `url`, `quality`, `headers`, `subtitles`, `audios` |
 
-## Networking, DNS & Cloudflare
+---
 
-- **IPv4-First DNS:** `MangayomiJsRuntime.defaultHttpClient` and `MangayomiRepoParser` sort `Inet4Address` ahead of `Inet6Address` in `OkHttpClient.dns`. This avoids multi-second IPv6 connection stalls on Android emulators and mobile networks with broken IPv6 routing.
-- **Cloudflare & Anti-Bot Sites:** `mangayomi-kit` does not include a built-in WebView solver. For sites with `manifest.hasCloudflare == true` or HTTP 403/503 responses:
-  1. Solve the challenge in an Android `WebView` to obtain `cf_clearance` cookies.
-  2. Store those cookies in a shared `CookieJar` attached to the `OkHttpClient` passed into `MangayomiKitManager`.
-  3. Ensure the `WebView` and `OkHttpClient` use the exact same `User-Agent` string, because Cloudflare binds `cf_clearance` to the `User-Agent`.
+## Reader Integration
 
-## Security Considerations
+- **Manga:** Call `source.getPageList(chapter.url)` and pass each `MangayomiPage.headers` (e.g., `Referer`) to your image loader (`Coil` / `Glide` / `OkHttp`).
+- **Light Novels:** Call `source.getHtmlContent(chapter.name, chapter.url)` and render the sanitized HTML in your novel reader.
+- **Anime:** Call `source.getVideoList(episode.url)` and pass `video.url`, `video.headers`, and `video.subtitles` to `ExoPlayer` / `Media3`.
 
-- **Sandboxed Execution:** Extensions run inside QuickJS with no access to `java.io.File`, `java.lang.Runtime`, or Android `Context`.
-- **Network Trust:** Extensions *can* make arbitrary HTTP requests through `Client` (and read/write their own `preferencesStore`). Only install extensions from repositories you trust, and consider adding an OkHttp `Interceptor` if you want to restrict or log outbound domains.
+---
 
-## Performance Characteristics
+## Downloader Integration
 
-- **Source Caching:** `MangayomiKitManager` caches `MangayomiSource` instances in `ConcurrentHashMap<Long, MangayomiSource>`, avoiding repeated disk reads of `manifest.json` and `extension.js`.
-- **Bounded DOM Memory:** Each `MangayomiSource` call creates a fresh QuickJS context and frees its `domNodes` map upon completion, preventing memory leaks during long browsing sessions.
+When downloading chapters or episodes offline:
+1. Resolve pages (`getPageList`) or streams (`getVideoList`) via `MangayomiSource`.
+2. Download each URL using `OkHttpClient` with the per-item `headers` map (`Referer`, `User-Agent`, `Cookie`) plus `source.getHeaders(itemUrl)` if `headers` is empty.
 
-## Known Limitations
+---
 
-- **Best-Effort Dart Support:** `DartToJsConverter` handles common `dart_eval` patterns, but complex Dart-only libraries or edge-case syntax may fail compared to native JS (`sourceCodeLanguage == 1`).
-- **No Built-in Cloudflare Solver:** Requires a host-app `WebView` + `CookieJar`.
-- **In-Memory Preferences:** `MangayomiKitManager` does not write preferences to disk; the host app is responsible for persistence across restarts.
+## Integration Limitations
 
-## Licensing
-
-`mangayomi-kit` is licensed under the **Apache License 2.0** (see `LICENSE` in the repository root).
+- **Cloudflare / Anti-Bot:** `mangayomi-kit` does not embed a WebView; pass an `OkHttpClient` with a shared `CookieJar` populated by your app's WebView Cloudflare solver if needed.
+- **Dart Extensions (`sourceCodeLanguage == 0`):** Best-effort transpilation via `DartToJsConverter`; native JS (`sourceCodeLanguage == 1`) has the highest compatibility.
