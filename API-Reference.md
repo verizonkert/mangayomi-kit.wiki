@@ -1,4 +1,4 @@
-﻿All public classes live in package `com.mangayomikit`.
+All public classes live in package `com.mangayomikit`.
 
 ---
 
