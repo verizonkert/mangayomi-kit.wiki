@@ -1,44 +1,60 @@
 ﻿All public classes live in package `com.mangayomikit`.
 
+---
+
+## Quick Map of Public API
+
+| Component | Responsibility | Page |
+| :--- | :--- | :--- |
+| `MangayomiRepoParser` | Fetch & parse remote or offline repo JSON indexes | [[04. Extension Repository System\|04-Extension-Repository-System]] |
+| `MangayomiKitManager` | Install, discover, cache, preferences, and uninstall | [[08. Extension Management\|08-Extension-Management]] |
+| `MangayomiSource` | Unified `suspend` API for Manga, Anime, and Novels | [[09. Source API\|09-Source-API]] |
+| `MangayomiJsRuntime` | Isolated QuickJS execution engine & host shims | [[05. Extension Runtime & Language Conversion\|05-Extension-Runtime-and-Language-Conversion]] |
+| `DartToJsConverter` | Best-effort `dart_eval` (`sourceCodeLanguage == 0`) transpiler | [[05. Extension Runtime & Language Conversion\|05-Extension-Runtime-and-Language-Conversion]] |
+| `MangayomiModels` | Manifest, media, chapter, page, video, and enum types | [[10. Data Models & Types\|10-Data-Models-and-Types]] |
+
+---
+
 ## `MangayomiRepoParser`
 
-- `fetchExtensions(repoUrl: String, itemType: MangayomiItemType? = null, includeDart: Boolean = true): List<MangayomiManifest>`  
-  Fetches a Mangayomi index JSON and returns JS (`sourceCodeLanguage == 1`) and Dart (`sourceCodeLanguage == 0`, when `includeDart = true`) extensions. Returns an empty list on network failure.
-- `fetchExtensionsOrThrow(repoUrl: String, itemType: MangayomiItemType? = null, includeDart: Boolean = true): List<MangayomiManifest>`  
-  Same as `fetchExtensions`, but throws on HTTP/network errors.
-- `parseIndex(rawJson: String, itemType: MangayomiItemType? = null, includeDart: Boolean = true): List<MangayomiManifest>`  
-  Parses an index JSON string offline.
+| Method | Parameters | Returns | Notes |
+| :--- | :--- | :--- | :--- |
+| `fetchExtensions` | `repoUrl: String`, `itemType: MangayomiItemType? = null`, `includeDart: Boolean = true` | `List<MangayomiManifest>` | Returns `emptyList()` on network failure |
+| `fetchExtensionsOrThrow` | `repoUrl: String`, `itemType: MangayomiItemType? = null`, `includeDart: Boolean = true` | `List<MangayomiManifest>` | Throws on HTTP or network errors |
+| `parseIndex` | `rawJson: String`, `itemType: MangayomiItemType? = null`, `includeDart: Boolean = true` | `List<MangayomiManifest>` | Parses an index JSON string offline |
 
-## `MangayomiKitManager(extensionsRoot: File, httpClient: OkHttpClient = MangayomiJsRuntime.defaultHttpClient)`
+---
 
-- `installExtension(manifest: MangayomiManifest, scriptContent: String): InstalledMangayomiExtension`
-- `installFromRemote(manifest: MangayomiManifest): InstalledMangayomiExtension`
-- `uninstallExtension(id: Long): Boolean`
-- `listInstalled(): List<InstalledMangayomiExtension>`
-- `getOrLoadSource(installed: InstalledMangayomiExtension): MangayomiSource`
-- `setPreference(extensionId: Long, key: String, value: String?)`
-- `getPreference(extensionId: Long, key: String): String?`
+## `MangayomiKitManager`
+
+Construct with `MangayomiKitManager(extensionsRoot: File, httpClient: OkHttpClient = MangayomiJsRuntime.defaultHttpClient)`.
+
+| Method | Parameters | Returns | Notes |
+| :--- | :--- | :--- | :--- |
+| `installExtension` | `manifest: MangayomiManifest`, `scriptContent: String` | `InstalledMangayomiExtension` | Saves manifest & script to disk |
+| `installFromRemote` | `manifest: MangayomiManifest` | `InstalledMangayomiExtension` | Downloads `sourceCodeUrl` & installs (`JS` or `Dart`) |
+| `uninstallExtension` | `id: Long` | `Boolean` | Removes extension directory & cached state |
+| `listInstalled` | *(none)* | `List<InstalledMangayomiExtension>` | Scans `extensionsRoot` for installed extensions |
+| `getOrLoadSource` | `installed: InstalledMangayomiExtension` | `MangayomiSource` | Returns cached or newly loaded source |
+| `setPreference` | `extensionId: Long`, `key: String`, `value: String?` | `Unit` | Persists per-extension preference |
+| `getPreference` | `extensionId: Long`, `key: String` | `String?` | Reads per-extension preference |
+
+---
 
 ## `MangayomiSource`
 
-- Properties: `id`, `name`, `lang`, `baseUrl`, `itemType`, `isNsfw`, `manifest`
-- `suspend fun supportsLatest(): Boolean`
-- `suspend fun getHeaders(url: String = ""): Map<String, String>`
-- `suspend fun getPopular(page: Int = 1): MangayomiSearchPage`
-- `suspend fun getLatestUpdates(page: Int = 1): MangayomiSearchPage`
-- `suspend fun search(query: String, page: Int = 1, filtersJson: String = "[]"): MangayomiSearchPage`
-- `suspend fun getDetail(url: String): MangayomiMediaDetails`
-- `suspend fun getPageList(chapterUrl: String): List<MangayomiPage>`
-- `suspend fun getVideoList(episodeUrl: String): List<MangayomiVideo>`
-- `suspend fun getHtmlContent(chapterName: String, chapterUrl: String): String`
-- `suspend fun getFilterListJson(): String`
-- `suspend fun getSourcePreferencesJson(): String`
+Properties: `id: Long`, `name: String`, `lang: String`, `baseUrl: String`, `itemType: MangayomiItemType`, `isNsfw: Boolean`, `manifest: MangayomiManifest`.
 
-## Data Models
-
-- `MangayomiItemType`: `MANGA(0)`, `ANIME(1)`, `NOVEL(2)`
-- `MangayomiMediaStatus`: `ONGOING(0)`, `COMPLETED(1)`, `HIATUS(2)`, `CANCELED(3)`, `PUBLISHING_FINISHED(4)`, `UNKNOWN(5)`
-- `MangayomiManifest`, `InstalledMangayomiExtension`
-- `MangayomiSearchPage`, `MangayomiMediaItem`
-- `MangayomiMediaDetails`, `MangayomiChapter`
-- `MangayomiPage`, `MangayomiVideo`, `MangayomiTrack`
+| Method | Parameters | Returns | Content Type |
+| :--- | :--- | :--- | :--- |
+| `supportsLatest` | *(none)* | `Boolean` | All |
+| `getHeaders` | `url: String = ""` | `Map<String, String>` | All |
+| `getPopular` | `page: Int = 1` | `MangayomiSearchPage` | All |
+| `getLatestUpdates` | `page: Int = 1` | `MangayomiSearchPage` | All |
+| `search` | `query: String`, `page: Int = 1`, `filtersJson: String = "[]"` | `MangayomiSearchPage` | All |
+| `getDetail` | `url: String` | `MangayomiMediaDetails` | All |
+| `getPageList` | `url: String` | `List<MangayomiPage>` | Manga (`0`) |
+| `getVideoList` | `url: String` | `List<MangayomiVideo>` | Anime (`1`) |
+| `getHtmlContent` | `name: String`, `url: String` | `String` | Novel (`2`) |
+| `getFilterListJson` | *(none)* | `String` | All |
+| `getSourcePreferencesJson` | *(none)* | `String` | All |
