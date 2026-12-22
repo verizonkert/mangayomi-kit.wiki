@@ -1,4 +1,4 @@
-### MangayomiKit Wiki
+### MANGAYOMIKIT WIKI
 - [[00. Home|Home]]
 - [[01. Introduction|01-Introduction]]
 - [[02. Architecture|02-Architecture]]
@@ -15,16 +15,30 @@
 - [[13. Tarin Integration|13-Tarin-Integration]]
 - [[14. References|14-References]]
 
-### Guides & Reference
+### API REFERENCE
 - [[API Reference|API-Reference]]
+- [[MangayomiKitManager|08-Extension-Management]]
+- [[MangayomiJsRuntime|05-Extension-Runtime-and-Language-Conversion]]
+- [[MangayomiRepoParser|04-Extension-Repository-System]]
+- [[DartToJsConverter|05-Extension-Runtime-and-Language-Conversion]]
+- [[MangayomiSource API|09-Source-API]]
+- [[Host API Bindings|06-Host-API-Bindings]]
+- [[Data Models Reference|10-Data-Models-and-Types]]
+- [[Extension Metadata Reference|07-Extension-System]]
+- [[Repository Format Reference|Repo-JSON-Examples]]
+- [[JS Runtime & Shims|JS-Runtime-and-Shims]]
+
+### EXAMPLES
 - [[Quick Start|Quick-Start]]
 - [[Installation|Installation]]
-- [[Browse and Search|Browse-and-Search]]
-- [[Details and Reader|Details-and-Reader]]
+- [[Browse & Search|Browse-and-Search]]
+- [[Details & Reader|Details-and-Reader]]
+- [[Custom OkHttp & Cloudflare|Custom-OkHttp-and-Cloudflare]]
 - [[Extension Preferences|Extension-Preferences]]
-- [[Custom OkHttp and Cloudflare|Custom-OkHttp-and-Cloudflare]]
-- [[JS Runtime and Shims|JS-Runtime-and-Shims]]
+
+### ADDITIONAL RESOURCES
+- [[Mangayomi Ecosystem & Repositories|Ecosystem-and-Repos]]
 - [[Supported Extensions|Supported-Extensions]]
-- [[Repo JSON Examples|Repo-JSON-Examples]]
-- [[Ecosystem & Repos|Ecosystem-and-Repos]]
+- [[Repository JSON Examples|Repo-JSON-Examples]]
+- [[Security & Sandbox|12-Security-and-Limitations]]
 - [[Troubleshooting|Troubleshooting]]

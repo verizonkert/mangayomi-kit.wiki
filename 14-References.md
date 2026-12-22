@@ -5,6 +5,43 @@
 
 ---
 
+## API REFERENCE
+
+- [[API Reference|API-Reference]]
+- [[MangayomiKitManager|08-Extension-Management]]
+- [[MangayomiJsRuntime|05-Extension-Runtime-and-Language-Conversion]]
+- [[MangayomiRepoParser|04-Extension-Repository-System]]
+- [[DartToJsConverter|05-Extension-Runtime-and-Language-Conversion]]
+- [[MangayomiSource API|09-Source-API]]
+- [[Host API Bindings|06-Host-API-Bindings]]
+- [[Data Models Reference|10-Data-Models-and-Types]]
+- [[Extension Metadata Reference|07-Extension-System]]
+- [[Repository Format Reference|Repo-JSON-Examples]]
+- [[JS Runtime & Shims|JS-Runtime-and-Shims]]
+
+---
+
+## EXAMPLES
+
+- [[Quick Start|Quick-Start]]
+- [[Installation|Installation]]
+- [[Browse & Search|Browse-and-Search]]
+- [[Details & Reader|Details-and-Reader]]
+- [[Custom OkHttp & Cloudflare|Custom-OkHttp-and-Cloudflare]]
+- [[Extension Preferences|Extension-Preferences]]
+
+---
+
+## ADDITIONAL RESOURCES
+
+- [[Mangayomi Ecosystem & Repositories|Ecosystem-and-Repos]]
+- [[Supported Extensions|Supported-Extensions]]
+- [[Repository JSON Examples|Repo-JSON-Examples]]
+- [[Security & Sandbox|12-Security-and-Limitations]]
+- [[Troubleshooting|Troubleshooting]]
+
+---
+
 ## Dependencies
 
 Defined in `build.gradle.kts` (JVM Toolchain 17, Group `com.github.verizonkert`, Version `0.1.0`):
